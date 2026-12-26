@@ -182,12 +182,12 @@ od2line.sf <- function(flow, zones, destinations = NULL,
     message("Creating centroids representing desire line start and end points.")
     suppressWarnings(zones <- sf::st_centroid(zones))
   }
-  coords_o <- sf::st_coordinates(zones)[, 1:2]
+  coords_o <- sf::st_coordinates(zones)[, 1:2, drop = FALSE]
   origin_matches <- match(flow[[origin_code]], zones[[zone_code]])
 
   # Check matches, provide message
   od_matches_check(origin_matches, flow[[origin_code]])
-  origin_points <- coords_o[origin_matches, ]
+  origin_points <- coords_o[origin_matches, , drop = FALSE]
 
   if (is.null(destinations)) {
     if (!silent) {
@@ -198,13 +198,13 @@ od2line.sf <- function(flow, zones, destinations = NULL,
     }
     dest_matches <- match(flow[[dest_code]], zones[[zone_code]])
     od_matches_check(dest_matches, flow[[dest_code]], type = "destination")
-    dest_points <- coords_o[dest_matches, ]
+    dest_points <- coords_o[dest_matches, , drop = FALSE]
   } else {
     if (is.na(zone_code_d)) {
       zone_code_d <- names(destinations)[1]
     }
-    coords_d <- sf::st_coordinates(destinations)[, 1:2]
-    dest_points <- coords_d[match(flow[[dest_code]], destinations[[zone_code_d]]), ]
+    coords_d <- sf::st_coordinates(destinations)[, 1:2, drop = FALSE]
+    dest_points <- coords_d[match(flow[[dest_code]], destinations[[zone_code_d]]), , drop = FALSE]
   }
 
   odm <- cbind(origin_points, dest_points)
